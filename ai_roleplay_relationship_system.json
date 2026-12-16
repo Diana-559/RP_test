@@ -1,0 +1,541 @@
+{
+  "system_name": "多维关系与亲密度系统",
+  "version": "1.0",
+  "purpose": "用于 AI Roleplay 游戏。以多维关系数值描述玩家与角色的长期关系，以短期情绪和事件记忆驱动角色当下表现。",
+  "design_principles": [
+    "关系不是单一好感度；各维度独立变化，允许相互矛盾。",
+    "长期关系数值与短期情绪分离，避免一次争吵导致长期关系瞬间崩塌。",
+    "AI 负责理解互动并提出事件建议，确定性数值引擎负责校验、计算和保存。",
+    "关系阶段由多项条件和剧情标记共同决定，不由总分单独决定。",
+    "重要关系变化必须保留事件记录，便于追溯、记忆和调试。"
+  ],
+  "numeric_rules": {
+    "attribute_min": 0,
+    "attribute_max": 100,
+    "precision": 1,
+    "recommended_normal_event_delta_cap": 5,
+    "major_event_delta_cap": 15,
+    "repeated_event_diminishing_returns": true,
+    "clamp_after_update": true,
+    "formula": "delta = base_delta * importance * personality_modifier * state_modifier * repetition_modifier",
+    "formula_notes": {
+      "base_delta": "事件对某个属性的基础影响值，由事件规则表定义。",
+      "importance": "事件重要程度，建议范围 0.5～2.0。",
+      "personality_modifier": "角色人格对该类事件的敏感程度，建议范围 0.5～1.5。",
+      "state_modifier": "当前关系状态修正，建议范围 0.5～1.5。",
+      "repetition_modifier": "同类事件短期重复发生时的递减系数，例如 1.0、0.6、0.3。",
+      "validation": "AI 提交的数值仅作为事件解释或候选影响，最终数值必须由规则引擎计算；不得直接信任模型给出的最终属性值。"
+    }
+  },
+  "attributes": [
+    {
+      "key": "affection",
+      "name": "好感",
+      "range": [
+        0,
+        100
+      ],
+      "definition": "角色对玩家的正面情感与亲近意愿。",
+      "typical_triggers": [
+        "真诚关心",
+        "愉快相处",
+        "尊重角色偏好",
+        "伤害或冷落"
+      ],
+      "behavioral_effects": [
+        "友好程度",
+        "温柔程度",
+        "主动交流意愿"
+      ],
+      "natural_decay": "可选的极缓慢衰减；建议只在长期缺乏互动时启用"
+    },
+    {
+      "key": "trust",
+      "name": "信任",
+      "range": [
+        0,
+        100
+      ],
+      "definition": "角色相信玩家言行、承诺和动机的程度。",
+      "typical_triggers": [
+        "履行承诺",
+        "保守秘密",
+        "诚实沟通",
+        "欺骗或背叛"
+      ],
+      "behavioral_effects": [
+        "是否相信玩家",
+        "是否愿意坦诚",
+        "是否交付重要信息"
+      ],
+      "natural_decay": "默认不自动衰减"
+    },
+    {
+      "key": "attachment",
+      "name": "依赖",
+      "range": [
+        0,
+        100
+      ],
+      "definition": "角色在情感上需要玩家、留恋玩家陪伴的程度。",
+      "typical_triggers": [
+        "持续陪伴",
+        "共同克服困难",
+        "情感支持",
+        "长期分离"
+      ],
+      "behavioral_effects": [
+        "主动寻找玩家",
+        "分离时的反应",
+        "寻求安慰的倾向"
+      ],
+      "natural_decay": "可随长期相处模式缓慢变化"
+    },
+    {
+      "key": "desire",
+      "name": "欲望/吸引",
+      "range": [
+        0,
+        100
+      ],
+      "definition": "角色对玩家的浪漫吸引或身体吸引程度；具体含义应按角色设定区分。",
+      "typical_triggers": [
+        "浪漫互动",
+        "暧昧交流",
+        "外貌或气质吸引",
+        "不合适的互动"
+      ],
+      "behavioral_effects": [
+        "调情倾向",
+        "浪漫互动意愿",
+        "亲密距离偏好"
+      ],
+      "natural_decay": "允许随情境、互动和时间波动"
+    },
+    {
+      "key": "respect",
+      "name": "尊重",
+      "range": [
+        0,
+        100
+      ],
+      "definition": "角色对玩家能力、判断、人格和边界的认可程度。",
+      "typical_triggers": [
+        "展现能力",
+        "尊重边界",
+        "公平对待他人",
+        "羞辱或失信"
+      ],
+      "behavioral_effects": [
+        "是否重视玩家意见",
+        "是否认可玩家决定",
+        "争论时的态度"
+      ],
+      "natural_decay": "默认不自动衰减"
+    },
+    {
+      "key": "security",
+      "name": "安全感",
+      "range": [
+        0,
+        100
+      ],
+      "definition": "角色与玩家相处时感到安全、被接纳且不必过度防备的程度。",
+      "typical_triggers": [
+        "稳定回应",
+        "接纳脆弱",
+        "尊重拒绝",
+        "威胁或情绪操控"
+      ],
+      "behavioral_effects": [
+        "是否展现脆弱",
+        "是否放松",
+        "是否敢表达真实想法"
+      ],
+      "natural_decay": "可缓慢变化；重大伤害应通过事件处理"
+    },
+    {
+      "key": "familiarity",
+      "name": "熟悉度",
+      "range": [
+        0,
+        100
+      ],
+      "definition": "角色对玩家习惯、偏好、经历和处事方式的了解程度。",
+      "typical_triggers": [
+        "分享经历",
+        "重复共同活动",
+        "观察并记住习惯",
+        "共同记忆"
+      ],
+      "behavioral_effects": [
+        "是否了解玩家偏好",
+        "对玩家行为的预测",
+        "个性化交流"
+      ],
+      "natural_decay": "默认不衰减；遗忘等剧情除外"
+    },
+    {
+      "key": "possessiveness",
+      "name": "占有欲",
+      "range": [
+        0,
+        100
+      ],
+      "definition": "角色希望获得玩家优先关注或独占关系的倾向；不等同于好感或爱。",
+      "typical_triggers": [
+        "竞争情境",
+        "关系不确定",
+        "嫉妒事件",
+        "安全感变化"
+      ],
+      "behavioral_effects": [
+        "嫉妒表现",
+        "争取关注",
+        "对竞争者的态度"
+      ],
+      "natural_decay": "允许随关系稳定性和情境变化"
+    }
+  ],
+  "relationship_stages": [
+    {
+      "key": "stranger",
+      "name": "陌生人",
+      "description": "缺乏了解，互动以礼貌或戒备为主。"
+    },
+    {
+      "key": "acquaintance",
+      "name": "初识",
+      "description": "开始熟悉，愿意进行基础交流。"
+    },
+    {
+      "key": "familiar",
+      "name": "熟人",
+      "description": "有一定了解，形成相对稳定的互动。"
+    },
+    {
+      "key": "friend",
+      "name": "朋友",
+      "description": "具备一定信任，愿意分享个人经历。"
+    },
+    {
+      "key": "close_friend",
+      "name": "亲密朋友",
+      "description": "有较强信任和依恋，可以表达脆弱。"
+    },
+    {
+      "key": "ambiguous",
+      "name": "暧昧",
+      "description": "存在浪漫吸引，但关系尚未明确。"
+    },
+    {
+      "key": "lover",
+      "name": "恋人",
+      "description": "通过明确的关系确认事件建立恋爱关系。"
+    },
+    {
+      "key": "deep_intimacy",
+      "name": "深度亲密",
+      "description": "形成稳定的情感亲密、信任和共同历史。"
+    }
+  ],
+  "stage_rules": {
+    "principle": "以下阈值为建议初值，实际项目应允许角色配置覆盖。阶段判断不能只看总分，且部分阶段必须有剧情事件标记。",
+    "friend": {
+      "all": {
+        "affection_min": 40,
+        "trust_min": 35,
+        "familiarity_min": 25
+      }
+    },
+    "close_friend": {
+      "all": {
+        "affection_min": 55,
+        "trust_min": 55,
+        "security_min": 45,
+        "familiarity_min": 45
+      }
+    },
+    "ambiguous": {
+      "all": {
+        "affection_min": 60,
+        "desire_min": 50,
+        "familiarity_min": 35
+      },
+      "optional_flags": [
+        "romantic_tension_established"
+      ]
+    },
+    "lover": {
+      "all": {
+        "affection_min": 75,
+        "trust_min": 65,
+        "familiarity_min": 40
+      },
+      "required_flags": [
+        "relationship_confirmed"
+      ]
+    },
+    "deep_intimacy": {
+      "all": {
+        "affection_min": 85,
+        "trust_min": 80,
+        "attachment_min": 70,
+        "security_min": 70
+      },
+      "required_flags": [
+        "relationship_confirmed",
+        "major_shared_experience"
+      ]
+    },
+    "downgrade_policy": "阶段不应因单次普通事件立即降级；降级通常需要持续条件不满足或明确剧情事件，例如分手、背叛、决裂。"
+  },
+  "emotion_system": {
+    "purpose": "表达当前场景中的短期情绪，不直接替代长期关系属性。",
+    "fields": {
+      "primary": "主要情绪",
+      "secondary": "次要情绪，可为空",
+      "intensity": "0～100 的情绪强度",
+      "duration_hint": "情绪预计持续的场景或回合数，由引擎管理"
+    },
+    "suggested_emotions": [
+      "happy",
+      "shy",
+      "angry",
+      "disappointed",
+      "anxious",
+      "jealous",
+      "excited",
+      "sad",
+      "hurt",
+      "moved",
+      "embarrassed",
+      "calm",
+      "lonely",
+      "conflicted"
+    ],
+    "rule": "情绪可以因当前事件快速变化；除非事件足够重要，否则不要同步大幅修改长期关系属性。"
+  },
+  "personality_modifiers": {
+    "description": "每个角色可以有独立的人格参数，用于修正事件影响和情绪表达。",
+    "suggested_fields": {
+      "jealousy_sensitivity": {
+        "default": 1.0,
+        "range": [
+          0.5,
+          1.5
+        ]
+      },
+      "emotional_expression": {
+        "default": 1.0,
+        "range": [
+          0.5,
+          1.5
+        ]
+      },
+      "attachment_tendency": {
+        "default": 1.0,
+        "range": [
+          0.5,
+          1.5
+        ]
+      },
+      "trust_building_speed": {
+        "default": 1.0,
+        "range": [
+          0.5,
+          1.5
+        ]
+      },
+      "forgiveness_tendency": {
+        "default": 1.0,
+        "range": [
+          0.5,
+          1.5
+        ]
+      },
+      "romantic_openness": {
+        "default": 1.0,
+        "range": [
+          0.5,
+          1.5
+        ]
+      }
+    }
+  },
+  "event_processing": {
+    "pipeline": [
+      "接收玩家输入和当前上下文",
+      "AI 识别本轮关系事件并输出结构化事件建议",
+      "规则引擎验证事件类型、目标属性、强度和重复情况",
+      "规则引擎根据基础规则和角色人格计算各属性变化",
+      "将属性限制在 0～100 并保存变化日志",
+      "更新关系阶段、剧情标记和短期情绪",
+      "将最新状态摘要提供给 AI 生成角色回应"
+    ],
+    "example_event_suggestion": {
+      "events": [
+        {
+          "type": "emotional_support",
+          "importance": 1.5,
+          "reason": "玩家认真倾听了角色的烦恼，并给予支持。",
+          "candidate_targets": {
+            "affection": 2,
+            "trust": 3,
+            "security": 4
+          },
+          "evidence": "本轮对话中玩家表现出耐心和关心。"
+        }
+      ]
+    },
+    "event_validation": [
+      "只允许白名单中的事件类型。",
+      "只允许修改白名单中的属性。",
+      "AI 提交的 candidate_targets 不应直接作为最终增量。",
+      "同一轮相同事件应去重，避免重复结算。",
+      "缺乏上下文证据时降低事件重要程度或不结算。",
+      "重大事件可以使用独立规则，但必须记录触发原因。"
+    ]
+  },
+  "event_types": [
+    {
+      "key": "emotional_support",
+      "name": "情感支持",
+      "typical_effects": {
+        "affection": 2,
+        "trust": 3,
+        "security": 3,
+        "attachment": 1
+      }
+    },
+    {
+      "key": "keep_promise",
+      "name": "履行承诺",
+      "typical_effects": {
+        "trust": 5,
+        "respect": 2,
+        "security": 2
+      }
+    },
+    {
+      "key": "remember_preference",
+      "name": "记住偏好",
+      "typical_effects": {
+        "affection": 2,
+        "familiarity": 3
+      }
+    },
+    {
+      "key": "shared_success",
+      "name": "共同克服困难",
+      "typical_effects": {
+        "affection": 3,
+        "trust": 3,
+        "attachment": 2,
+        "respect": 2
+      }
+    },
+    {
+      "key": "public_humiliation",
+      "name": "当众羞辱",
+      "typical_effects": {
+        "affection": -5,
+        "respect": -5,
+        "security": -4
+      }
+    },
+    {
+      "key": "betrayal",
+      "name": "背叛",
+      "typical_effects": {
+        "trust": -12,
+        "security": -8,
+        "affection": -6
+      }
+    },
+    {
+      "key": "romantic_interaction",
+      "name": "浪漫互动",
+      "typical_effects": {
+        "affection": 2,
+        "desire": 3
+      }
+    },
+    {
+      "key": "jealousy_trigger",
+      "name": "嫉妒触发",
+      "typical_effects": {
+        "possessiveness": 3
+      },
+      "notes": "信任和好感的变化必须结合角色性格、关系约定和具体情境判断。"
+    }
+  ],
+  "memory_modules": {
+    "relationship_history": "按时间保存事件、属性变化前后值、原因和来源回合。",
+    "shared_memories": "保存重要共同经历，供 AI 在后续对话中自然引用。",
+    "promises": "记录承诺内容、提出者、对象、状态和到期条件。",
+    "relationship_flags": "记录恋爱确认、冷战、分手、和解、重大背叛等剧情状态。",
+    "secrets": "记录角色尚未向玩家透露的秘密及其揭示条件。"
+  },
+  "storage_example": {
+    "character_id": "character_001",
+    "player_id": "player_001",
+    "relationship": {
+      "affection": 65,
+      "trust": 48,
+      "attachment": 32,
+      "desire": 55,
+      "respect": 70,
+      "security": 40,
+      "familiarity": 60,
+      "possessiveness": 20
+    },
+    "relationship_stage": "friend",
+    "emotional_state": {
+      "primary": "happy",
+      "secondary": "shy",
+      "intensity": 35,
+      "duration_hint": 2
+    },
+    "personality_modifiers": {
+      "jealousy_sensitivity": 1.3,
+      "emotional_expression": 0.7,
+      "attachment_tendency": 1.2,
+      "trust_building_speed": 1.0,
+      "forgiveness_tendency": 0.8,
+      "romantic_openness": 1.0
+    },
+    "relationship_flags": [],
+    "promises": [],
+    "shared_memories": [],
+    "recent_events": []
+  },
+  "ai_prompt_context_template": {
+    "instruction": "以下是你与玩家当前的关系状态。它用于指导你的行为和表达，不要在没有剧情理由时向玩家直接报出后台数值。保持角色人格一致。不要因为单次情绪波动就否定长期关系。不要擅自修改关系数值；如需更新关系，提交事件建议供系统结算。",
+    "relationship_state": {
+      "stage": "{{relationship_stage}}",
+      "attributes": "{{relationship}}",
+      "current_emotion": "{{emotional_state}}",
+      "personality": "{{character_personality}}",
+      "relevant_memories": "{{retrieved_shared_memories}}",
+      "active_promises": "{{active_promises}}",
+      "relationship_flags": "{{relationship_flags}}"
+    }
+  },
+  "implementation_priorities": [
+    "第一阶段：实现八维属性、属性上下限、事件日志和手动调试入口。",
+    "第二阶段：实现事件类型白名单、重复事件去重、基础数值计算。",
+    "第三阶段：实现关系阶段和剧情标记。",
+    "第四阶段：将关系状态注入 AI 上下文，并让 AI 输出事件建议。",
+    "第五阶段：增加短期情绪、共同记忆、承诺和隐藏心理状态。",
+    "第六阶段：通过对话测试调整阈值、变化幅度和人格修正参数。"
+  ],
+  "testing_cases": [
+    "高好感、低信任：角色喜欢玩家，但不愿透露秘密。",
+    "高依赖、低安全感：角色害怕失去玩家，但容易焦虑和猜疑。",
+    "高欲望、低好感：存在吸引，但不代表情感亲近。",
+    "高尊重、低依赖：角色认可玩家，但保持独立。",
+    "高熟悉度、低好感：角色非常了解玩家，但关系已经恶化。",
+    "短期愤怒、长期高好感：角色当前生气，但仍保留长期感情。"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "card_id": "base_young",
+  "name": "青年角色模板",
+  "enabled_modules": ["core", "relationship", "emotion", "memory", "lorebook"],
+  "relationship_overrides": {
+    "stage_debounce": { "upgrade_streak": 2, "downgrade_streak": 3 },
+    "personality_modifiers": {
+      "jealousy_sensitivity": 1.0,
+      "emotional_expression": 1.0,
+      "attachment_tendency": 1.0,
+      "trust_building_speed": 1.0,
+      "forgiveness_tendency": 1.0,
+      "romantic_openness": 1.0
+    }
+  },
+  "schedule": {
+    "location_anchors": {
+      "@favorite_cafe": "place_blue_cafe"
+    },
+    "fixed_routines": [],
+    "random_activity_pool": [
+      {
+        "activity_id": "base_cafe_reading",
+        "activity": "在蓝鲸咖啡馆靠窗的位置看书",
+        "location_ref": "@favorite_cafe",
+        "availability": "available",
+        "scene_seed": "蓝鲸咖啡馆里飘着烘焙香气，手边摊着一本书，翻页的动作很轻。",
+        "base_weight": 1.2,
+        "conditions": [
+          { "type": "period_in", "periods": ["afternoon", "evening"] },
+          { "type": "location_open", "location_ref": "@favorite_cafe" }
+        ],
+        "weight_modifiers": [],
+        "duration_range_minutes": [30, 60]
+      }
+    ]
+  },
+  "custom_events": [
+    { "key": "birthday", "description": "角色生日，对与心意相关的事件更敏感" }
+  ],
+  "meta": { "template": "base_young" }
+}

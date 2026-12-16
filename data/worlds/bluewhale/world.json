@@ -1,0 +1,348 @@
+{
+  "world_id": "bluewhale",
+  "name": "潮汐湾",
+  "description": "一座被海风与旧码头包围的滨海小城。白天的咖啡馆与设计事务所，入夜后的老港酒馆，每个角落都藏着还没说出口的话。",
+  "starting_location_id": "place_blue_cafe",
+  "default_player_name": "旅人",
+  "start": {
+    "day": 1,
+    "weekday": "fri",
+    "time_minutes": 1110,
+    "weather": "sunny"
+  },
+  "periods": [
+    { "key": "late_night", "name": "深夜", "start_minutes": 0, "end_minutes": 360 },
+    { "key": "early_morning", "name": "清晨", "start_minutes": 360, "end_minutes": 480 },
+    { "key": "morning", "name": "上午", "start_minutes": 480, "end_minutes": 720 },
+    { "key": "afternoon", "name": "下午", "start_minutes": 720, "end_minutes": 1020 },
+    { "key": "evening", "name": "傍晚", "start_minutes": 1020, "end_minutes": 1200 },
+    { "key": "night", "name": "夜晚", "start_minutes": 1200, "end_minutes": 1440 }
+  ],
+  "weather_rules": [
+    {
+      "from_weather": "*",
+      "period": "early_morning",
+      "choices": [
+        { "weather": "sunny", "weight": 3 },
+        { "weather": "cloudy", "weight": 3 },
+        { "weather": "foggy", "weight": 2 },
+        { "weather": "rainy", "weight": 1 }
+      ]
+    },
+    {
+      "from_weather": "*",
+      "period": "morning",
+      "choices": [
+        { "weather": "sunny", "weight": 4 },
+        { "weather": "cloudy", "weight": 3 },
+        { "weather": "rainy", "weight": 1.5 },
+        { "weather": "foggy", "weight": 1 }
+      ]
+    },
+    {
+      "from_weather": "*",
+      "period": "afternoon",
+      "choices": [
+        { "weather": "sunny", "weight": 4 },
+        { "weather": "cloudy", "weight": 2.5 },
+        { "weather": "rainy", "weight": 2 },
+        { "weather": "stormy", "weight": 0.5 }
+      ]
+    },
+    {
+      "from_weather": "*",
+      "period": "evening",
+      "choices": [
+        { "weather": "sunny", "weight": 2.5 },
+        { "weather": "cloudy", "weight": 3 },
+        { "weather": "rainy", "weight": 2 },
+        { "weather": "foggy", "weight": 1 }
+      ]
+    },
+    {
+      "from_weather": "*",
+      "period": "night",
+      "choices": [
+        { "weather": "cloudy", "weight": 2.5 },
+        { "weather": "rainy", "weight": 2.5 },
+        { "weather": "stormy", "weight": 1 },
+        { "weather": "sunny", "weight": 1 }
+      ]
+    },
+    {
+      "from_weather": "*",
+      "period": "late_night",
+      "choices": [
+        { "weather": "cloudy", "weight": 2.5 },
+        { "weather": "rainy", "weight": 1.5 },
+        { "weather": "foggy", "weight": 1.5 },
+        { "weather": "sunny", "weight": 1 }
+      ]
+    }
+  ],
+  "districts": [
+    { "id": "d_downtown", "name": "中心城区", "description": "咖啡馆、写字楼、图书馆与公园挤在一起的老街片区，步行就能逛完大半。" },
+    { "id": "d_harbor", "name": "老港区", "description": "旧仓库、酒馆和码头。夜里风很大，灯光落在潮湿的石板路上。" },
+    { "id": "d_hill", "name": "山坡住宅区", "description": "安静的高地住宅区，公寓楼之间种着成排的香樟树。" }
+  ],
+  "places": [
+    {
+      "id": "place_player_home",
+      "name": "你的出租屋",
+      "district_id": "d_downtown",
+      "privacy": "private",
+      "description": "一间不大但收拾得还算干净的出租屋，窗外正对着老街的梧桐树。",
+      "atmosphere": "只属于自己的安静空间，冰箱偶尔发出轻微的嗡鸣。",
+      "open_hours": null,
+      "zones": [
+        { "id": "zone_player_room", "name": "卧室", "description": "靠窗的书桌上堆着几本书和没写完的便签。" },
+        { "id": "zone_player_balcony", "name": "小阳台", "description": "能看见远处的海平线，晾衣杆上挂着昨天洗的衬衫。" }
+      ],
+      "tags": ["家", "私人"]
+    },
+    {
+      "id": "place_blue_cafe",
+      "name": "蓝鲸咖啡馆",
+      "district_id": "d_downtown",
+      "privacy": "public",
+      "description": "老街口的蓝鲸咖啡馆，招牌是海盐焦糖拿铁。靠窗的第二张桌子能看到整条梧桐街。",
+      "atmosphere": "烘焙香气、低低的爵士乐和磨豆机的轻响交织在一起。",
+      "open_hours": { "start_minutes": 480, "end_minutes": 1320 },
+      "zones": [
+        { "id": "zone_cafe_window", "name": "靠窗角落", "description": "第二张靠窗的小圆桌，阳光会斜斜地落在桌面上。" },
+        { "id": "zone_cafe_counter", "name": "吧台", "description": "离咖啡师最近的位置，能看见一整排手冲器具。" },
+        { "id": "zone_cafe_second_floor", "name": "二楼", "description": "更安静的阁楼座位，墙上钉着本地画家的明信片。" }
+      ],
+      "tags": ["咖啡馆", "安静", "可久坐"]
+    },
+    {
+      "id": "place_qiming_office",
+      "name": "启明设计事务所",
+      "district_id": "d_downtown",
+      "privacy": "semi_private",
+      "description": "一栋由旧印刷厂改造的开放式事务所，墙上贴满了方案效果图和便签。",
+      "atmosphere": "键盘声、讨论声和打印机的声音此起彼伏，空气里有咖啡和纸张的味道。",
+      "open_hours": { "start_minutes": 540, "end_minutes": 1140 },
+      "zones": [
+        { "id": "zone_qiming_lin_desk", "name": "林夏的工位", "description": "桌角贴着滨水文化中心的竞标时间表，旁边放着一盆小绿植。" },
+        { "id": "zone_qiming_meeting", "name": "会议室", "description": "长桌上摊着卷起来的图纸，白板上写满了修改意见。" }
+      ],
+      "tags": ["工作", "设计"]
+    },
+    {
+      "id": "place_tide_office",
+      "name": "潮汐周刊编辑部",
+      "district_id": "d_downtown",
+      "privacy": "semi_private",
+      "description": "老式印刷楼三楼的一间编辑部，窗台上压着几摞没来得及归档的旧报纸。",
+      "atmosphere": "传真机偶尔吐出纸张，编辑们在为下一期选题争得面红耳赤。",
+      "open_hours": { "start_minutes": 540, "end_minutes": 1140 },
+      "zones": [
+        { "id": "zone_tide_zhou_desk", "name": "周予的工位", "description": "显示器旁边贴着一排采访对象的便签，笔筒里插着录音笔。" },
+        { "id": "zone_tide_break_room", "name": "茶水间", "description": "总有人在这里续咖啡，顺便交换一点还没定稿的小道消息。" }
+      ],
+      "tags": ["工作", "媒体"]
+    },
+    {
+      "id": "place_library",
+      "name": "市立图书馆",
+      "district_id": "d_downtown",
+      "privacy": "public",
+      "description": "三层高的老图书馆，木质书架间很安静，期刊室保留着潮汐湾几十年的地方报纸。",
+      "atmosphere": "翻页声和远处空调的低鸣，时间在这里走得比别处慢。",
+      "open_hours": { "start_minutes": 540, "end_minutes": 1260 },
+      "zones": [
+        { "id": "zone_library_reading", "name": "自习区", "description": "长桌两侧亮着暖色台灯，座位上几乎都有人。" },
+        { "id": "zone_library_periodicals", "name": "期刊室", "description": "一整面墙的旧报纸合订本，按年份排得整整齐齐。" }
+      ],
+      "tags": ["安静", "查阅资料"]
+    },
+    {
+      "id": "place_central_park",
+      "name": "潮汐湾中央公园",
+      "district_id": "d_downtown",
+      "privacy": "public",
+      "description": "城中心最大的公园，人工湖绕着一圈步道，草坪上常有人野餐和遛狗。",
+      "atmosphere": "树叶沙沙作响，湖面偶尔被风划出一道道细碎的亮光。",
+      "open_hours": null,
+      "zones": [
+        { "id": "zone_park_lake", "name": "湖畔步道", "description": "沿着湖岸铺开的石子路，傍晚能看见整片橘色的天。" },
+        { "id": "zone_park_lawn", "name": "草坪", "description": "周末总有人在晒太阳、看书写生，或者只是发呆。" }
+      ],
+      "tags": ["户外", "散步"]
+    },
+    {
+      "id": "place_harbor_bar",
+      "name": "老港酒馆",
+      "district_id": "d_harbor",
+      "privacy": "public",
+      "description": "开在旧仓库改造的街角，木门上的铜铃一响，整间酒馆都能听见。招牌是老板自己熬的热汤面。",
+      "atmosphere": "暖黄的灯、旧唱机和低声谈笑，窗外的海风把门帘吹得轻轻晃动。",
+      "open_hours": { "start_minutes": 1200, "end_minutes": 120 },
+      "zones": [
+        { "id": "zone_bar_counter", "name": "吧台", "description": "一排磨得发亮的木凳，正好能看见老板在灶台前忙碌。" },
+        { "id": "zone_bar_booth", "name": "卡座", "description": "靠窗的软座，能看见码头方向零星的灯火。" },
+        { "id": "zone_bar_back_alley", "name": "后巷", "description": "堆着几个空酒桶，夜里只听见海浪和偶尔的猫叫。" }
+      ],
+      "tags": ["酒馆", "深夜营业", "热汤面"]
+    },
+    {
+      "id": "place_old_pier",
+      "name": "旧码头",
+      "district_id": "d_harbor",
+      "privacy": "public",
+      "description": "已经停用的货运码头，锈迹斑斑的吊机还立在岸边，木栈桥一路伸进海里。",
+      "atmosphere": "海风带着咸味，浪拍在木桩上的声音一下一下，很规律。",
+      "open_hours": null,
+      "zones": [
+        { "id": "zone_pier_warehouse", "name": "废弃仓库", "description": "半开的铁门里堆着旧木箱，墙上还有褪色的货轮编号。" },
+        { "id": "zone_pier_boardwalk", "name": "木栈桥", "description": "栈桥尽头能看到整片海，天气好的时候有人来拍日落。" }
+      ],
+      "tags": ["海边", "摄影", "安静"]
+    },
+    {
+      "id": "place_lin_home",
+      "name": "林夏的公寓",
+      "district_id": "d_hill",
+      "privacy": "private",
+      "description": "山坡住宅区里一间朝南的小公寓，阳台上的绿植长得很好。",
+      "atmosphere": "木地板、旧书和晒过的织物味道，一切都收拾得安静而妥帖。",
+      "open_hours": null,
+      "access_rule": {
+        "type": "permission_required",
+        "gate_character_id": "char_lin",
+        "min_trust": 50,
+        "or_flags": ["invited_to_lin_home"],
+        "deny_reason": "林夏还没有邀请你去她的公寓。"
+      },
+      "zones": [
+        { "id": "zone_lin_living_room", "name": "客厅", "description": "沙发旁堆着建筑杂志，墙上钉着她自己画的旧城速写。" },
+        { "id": "zone_lin_kitchen", "name": "厨房", "description": "小得转身都要小心，但锅碗摆得井井有条。" }
+      ],
+      "tags": ["家", "私人"]
+    },
+    {
+      "id": "place_zhou_home",
+      "name": "周予的住处",
+      "district_id": "d_hill",
+      "privacy": "private",
+      "description": "周予租的老公寓，客厅里最显眼的是整面墙的唱片和采访笔记。",
+      "atmosphere": "总有一张黑胶在转，空气里留着刚煮好的咖啡味。",
+      "open_hours": null,
+      "access_rule": {
+        "type": "permission_required",
+        "gate_character_id": "char_zhou",
+        "min_trust": 45,
+        "or_flags": ["invited_to_zhou_home"],
+        "deny_reason": "周予还没有请你上去坐坐。"
+      },
+      "zones": [
+        { "id": "zone_zhou_living_room", "name": "客厅", "description": "唱片机旁边堆着一摞旧杂志，茶几上放着摊开的采访本。" }
+      ],
+      "tags": ["家", "私人"]
+    }
+  ],
+  "edges": [
+    { "from": "d_downtown", "to": "d_harbor", "walk_minutes": 20, "transit_minutes": 8, "label": "沿海滨路步行 / 公交 8 路" },
+    { "from": "d_downtown", "to": "d_hill", "walk_minutes": 25, "transit_minutes": 10, "label": "沿香樟坡步行 / 社区巴士" },
+    { "from": "d_harbor", "to": "d_hill", "walk_minutes": 30, "transit_minutes": 12, "label": "绕过码头后方的小路 / 环线巴士" },
+    { "from": "place_player_home", "to": "d_downtown", "walk_minutes": 6, "transit_minutes": 2 },
+    { "from": "place_player_home", "to": "place_blue_cafe", "walk_minutes": 5, "transit_minutes": 2, "label": "穿过梧桐街" },
+    { "from": "place_player_home", "to": "place_tide_office", "walk_minutes": 10, "transit_minutes": 4 },
+    { "from": "place_blue_cafe", "to": "d_downtown", "walk_minutes": 5, "transit_minutes": 2 },
+    { "from": "place_blue_cafe", "to": "place_qiming_office", "walk_minutes": 6, "transit_minutes": 3, "label": "沿着老街走两个路口" },
+    { "from": "place_blue_cafe", "to": "place_central_park", "walk_minutes": 12, "transit_minutes": 5 },
+    { "from": "place_blue_cafe", "to": "place_library", "walk_minutes": 8, "transit_minutes": 4 },
+    { "from": "place_tide_office", "to": "d_downtown", "walk_minutes": 8, "transit_minutes": 3 },
+    { "from": "place_qiming_office", "to": "d_downtown", "walk_minutes": 9, "transit_minutes": 3 },
+    { "from": "place_library", "to": "d_downtown", "walk_minutes": 7, "transit_minutes": 3 },
+    { "from": "place_central_park", "to": "d_downtown", "walk_minutes": 10, "transit_minutes": 4 },
+    { "from": "place_harbor_bar", "to": "d_harbor", "walk_minutes": 6, "transit_minutes": 2 },
+    { "from": "place_harbor_bar", "to": "place_old_pier", "walk_minutes": 8, "transit_minutes": null, "label": "沿着防波堤走" },
+    { "from": "place_old_pier", "to": "d_harbor", "walk_minutes": 12, "transit_minutes": 5 },
+    { "from": "place_lin_home", "to": "d_hill", "walk_minutes": 10, "transit_minutes": 4 },
+    { "from": "place_zhou_home", "to": "d_hill", "walk_minutes": 9, "transit_minutes": 4 },
+    { "from": "place_lin_home", "to": "place_zhou_home", "walk_minutes": 6, "transit_minutes": null, "label": "同一个小区的两栋楼" }
+  ],
+  "card_defaults": {
+    "enabled_modules": ["core", "relationship", "emotion", "memory", "lorebook"],
+    "emotion_config": {
+      "decay_per_turn": 8,
+      "clear_threshold": 5,
+      "default_duration_turns": 3,
+      "same_emotion_blend": 0.4
+    },
+    "relationship_overrides": {
+      "initial_attributes": {
+        "affection": 15,
+        "trust": 10,
+        "attachment": 5,
+        "desire": 5,
+        "respect": 20,
+        "security": 15,
+        "familiarity": 5,
+        "possessiveness": 0
+      },
+      "initial_stage": "stranger",
+      "initial_flags": [],
+      "personality_modifiers": {
+        "jealousy_sensitivity": 1.0,
+        "emotional_expression": 1.0,
+        "attachment_tendency": 1.0,
+        "trust_building_speed": 1.0,
+        "forgiveness_tendency": 1.0,
+        "romantic_openness": 1.0
+      },
+      "stage_debounce": { "upgrade_streak": 2, "downgrade_streak": 3 }
+    },
+    "phone": { "call_allowed": true },
+    "meta": {},
+    "schedule": { "location_anchors": {}, "fixed_routines": [], "random_activity_pool": [] },
+    "lorebook": [],
+    "secret_defs": [],
+    "memory_seed": [],
+    "custom_events": []
+  },
+  "rules": {
+    "relationship": {
+      "attribute_min": 0,
+      "attribute_max": 100,
+      "normal_event_delta_cap": 5,
+      "major_event_delta_cap": 15,
+      "confidence_floor": 0.45,
+      "confidence_full": 0.75,
+      "repetition_window_turns": 6,
+      "positive_repetition_multipliers": [1, 0.6, 0.3, 0.15],
+      "negative_repetition_multipliers": [1, 1.15, 1.3, 1.45, 1.5],
+      "backlash_threshold": 20,
+      "stage_debounce": { "upgrade_streak": 2, "downgrade_streak": 3 },
+      "stages": {
+        "acquaintance": { "all": { "familiarity_min": 8, "affection_min": 10 } },
+        "familiar": { "all": { "familiarity_min": 18, "affection_min": 18, "trust_min": 18 } },
+        "friend": { "all": { "affection_min": 40, "trust_min": 35, "familiarity_min": 25 } },
+        "close_friend": { "all": { "affection_min": 55, "trust_min": 55, "security_min": 45, "familiarity_min": 45 } },
+        "ambiguous": { "all": { "affection_min": 60, "desire_min": 50, "familiarity_min": 35 }, "optional_flags": ["romantic_tension_established"] },
+        "lover": { "all": { "affection_min": 75, "trust_min": 65, "familiarity_min": 40 }, "required_flags": ["relationship_confirmed"] },
+        "deep_intimacy": { "all": { "affection_min": 85, "trust_min": 80, "attachment_min": 70, "security_min": 70 }, "required_flags": ["relationship_confirmed", "major_shared_experience"] }
+      }
+    },
+    "emotion": {
+      "decay_per_turn": 8,
+      "clear_threshold": 5,
+      "default_duration_turns": 3,
+      "same_emotion_blend": 0.4
+    }
+  },
+  "prompt": {
+    "max_context_tokens": 8000,
+    "slot_budgets": {
+      "system_rules": 300,
+      "persona": 800,
+      "world_slice": 350,
+      "relationship": 350,
+      "promises": 250,
+      "memories": 350,
+      "lorebook": 300
+    }
+  }
+}

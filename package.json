@@ -1,0 +1,21 @@
+{
+  "name": "rp-world",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "大世界类酒馆 AI RP 游戏：确定性世界引擎 + 关系/情绪/记忆 + 提示词编译 + 乐观锁结算",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --no-warnings --experimental-test-isolation=none --test --test-timeout=20000 \"dist/tests/*.test.js\"",
+    "start": "node dist/src/server.js",
+    "data:reset": "node -e \"const fs=require('node:fs');for(const f of ['data/rp.sqlite','data/rp.sqlite-journal','data/rp.sqlite-wal','data/rp.sqlite-shm']){try{fs.rmSync(f,{force:true})}catch{}}\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "location_anchors": {
+    "@home": "place_zhou_home",
+    "@workplace": "place_tide_office",
+    "@favorite_cafe": "place_blue_cafe"
+  },
+  "fixed_routines": [
+    {
+      "routine_id": "r_zhou_sleep",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "start_minutes": 1410,
+      "end_minutes": 460,
+      "location_ref": "@home",
+      "activity": "在家睡觉",
+      "availability": "sleeping",
+      "scene_seed": "房间里只有唱片机旁的小夜灯还亮着，他睡得很沉，采访本压在枕头边。"
+    },
+    {
+      "routine_id": "r_zhou_breakfast",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "start_minutes": 460,
+      "end_minutes": 540,
+      "location_ref": "@home",
+      "activity": "在家煮咖啡、看早间新闻",
+      "availability": "available",
+      "scene_seed": "咖啡壶咕嘟咕嘟响着，他把收音机调到本地台，一边听新闻一边翻采访本。"
+    },
+    {
+      "routine_id": "r_zhou_work_am",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri"],
+      "start_minutes": 540,
+      "end_minutes": 720,
+      "location_ref": "@workplace",
+      "activity": "在编辑部写稿、和编辑对选题",
+      "availability": "busy",
+      "scene_seed": "他窝在工位里敲键盘，屏幕上开着好几个采访录音的文字稿。"
+    },
+    {
+      "routine_id": "r_zhou_lunch",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri"],
+      "start_minutes": 720,
+      "end_minutes": 780,
+      "location_ref": "@favorite_cafe",
+      "activity": "在蓝鲸咖啡馆吃午饭，刷当天热点",
+      "availability": "available",
+      "scene_seed": "他一手举着手机刷新闻，一手把三明治往嘴里送，碰见熟人会抬手打个招呼。"
+    },
+    {
+      "routine_id": "r_zhou_work_pm",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri"],
+      "start_minutes": 780,
+      "end_minutes": 1080,
+      "location_ref": "@workplace",
+      "activity": "在编辑部赶稿、整理采访录音",
+      "availability": "busy",
+      "scene_seed": "他把耳机挂在一只耳朵上，反复拖着一段采访录音，时不时停下来记两笔。"
+    },
+    {
+      "routine_id": "r_zhou_dinner",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "start_minutes": 1230,
+      "end_minutes": 1320,
+      "location_ref": "@home",
+      "activity": "在家随便弄点吃的",
+      "availability": "available",
+      "scene_seed": "他靠在厨房台边吃面，锅里还温着一点汤，唱机换了一张很旧的爵士唱片。"
+    },
+    {
+      "routine_id": "r_zhou_sat_pier",
+      "weekdays": ["sat"],
+      "start_minutes": 600,
+      "end_minutes": 780,
+      "location_ref": "place_old_pier",
+      "activity": "在旧码头采风，找专题的素材",
+      "availability": "available",
+      "scene_seed": "他举着相机对着一排生锈的系船柱，拍完又低头在采访本上勾了几笔。"
+    },
+    {
+      "routine_id": "r_zhou_sun_park",
+      "weekdays": ["sun"],
+      "start_minutes": 540,
+      "end_minutes": 720,
+      "location_ref": "place_central_park",
+      "activity": "在中央公园慢跑",
+      "availability": "available",
+      "scene_seed": "他戴着耳机沿湖慢跑，跑到一半停下来拉伸，顺便跟遛狗的老人聊了两句。"
+    }
+  ],
+  "random_activity_pool": [
+    {
+      "activity_id": "a_zhou_bar",
+      "activity": "下班后到老港酒馆喝一杯，听人讲故事",
+      "location_ref": "place_harbor_bar",
+      "availability": "available",
+      "scene_seed": "他坐在吧台最边上，面前放着一杯没怎么动的酒，正侧着身子听邻座的人说话。",
+      "base_weight": 2.5,
+      "conditions": [
+        { "type": "period_in", "periods": ["night", "late_night"] },
+        { "type": "location_open", "location_ref": "place_harbor_bar" },
+        { "type": "weekday_in", "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat"] }
+      ],
+      "weight_modifiers": [],
+      "duration_range_minutes": [30, 75]
+    },
+    {
+      "activity_id": "a_zhou_pier",
+      "activity": "在旧码头拍照采风",
+      "location_ref": "place_old_pier",
+      "availability": "available",
+      "scene_seed": "他蹲在栈桥边调整相机角度，海风吹得外套下摆不停往后扬。",
+      "base_weight": 2,
+      "conditions": [
+        { "type": "period_in", "periods": ["afternoon", "evening"] },
+        { "type": "weather_in", "weathers": ["sunny", "cloudy", "foggy"] }
+      ],
+      "weight_modifiers": [
+        { "when": [{ "type": "weather_in", "weathers": ["foggy"] }], "multiplier": 1.4 }
+      ],
+      "duration_range_minutes": [30, 60]
+    },
+    {
+      "activity_id": "a_zhou_cafe",
+      "activity": "在蓝鲸咖啡馆赶稿",
+      "location_ref": "@favorite_cafe",
+      "availability": "available",
+      "scene_seed": "他把笔记本电脑支在咖啡杯旁边，打字时眉头皱着，时不时删掉一整段。",
+      "base_weight": 2,
+      "conditions": [
+        { "type": "period_in", "periods": ["afternoon", "evening"] },
+        { "type": "location_open", "location_ref": "@favorite_cafe" }
+      ],
+      "weight_modifiers": [],
+      "duration_range_minutes": [30, 90]
+    },
+    {
+      "activity_id": "a_zhou_home_vinyl",
+      "activity": "在家听黑胶、整理采访录音",
+      "location_ref": "@home",
+      "availability": "available",
+      "scene_seed": "唱片机慢慢转着，他坐在地毯上，把采访本摊开在膝盖上，用铅笔在边角画箭头。",
+      "base_weight": 1.5,
+      "conditions": [
+        { "type": "period_in", "periods": ["evening", "night"] }
+      ],
+      "weight_modifiers": [
+        { "when": [{ "type": "weather_in", "weathers": ["rainy", "stormy"] }], "multiplier": 1.3 }
+      ],
+      "duration_range_minutes": [30, 60]
+    },
+    {
+      "activity_id": "a_zhou_office_overtime",
+      "activity": "在编辑部赶稿",
+      "location_ref": "@workplace",
+      "availability": "busy",
+      "scene_seed": "编辑部只剩两三盏灯亮着，他对着屏幕上的标题删了又改，桌角的外卖盒已经凉了。",
+      "base_weight": 1.2,
+      "conditions": [
+        { "type": "period_in", "periods": ["evening", "night"] },
+        { "type": "weekday_in", "weekdays": ["mon", "tue", "wed", "thu", "fri"] }
+      ],
+      "weight_modifiers": [],
+      "duration_range_minutes": [40, 80]
+    },
+    {
+      "activity_id": "a_zhou_wander",
+      "activity": "在附近街区闲逛找选题",
+      "location_ref": "@player_district_public",
+      "availability": "available",
+      "scene_seed": "他慢悠悠地沿街走着，看见有意思的店招就停下来记一笔。",
+      "base_weight": 1,
+      "conditions": [
+        { "type": "period_not_in", "periods": ["night", "late_night", "early_morning"] }
+      ],
+      "weight_modifiers": [],
+      "duration_range_minutes": [20, 40]
+    }
+  ]
+}

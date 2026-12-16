@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>潮汐湾 · AI RP</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 启动 / 存档界面 -->
+      <section id="start-view" class="start-view hidden">
+        <div class="start-card">
+          <div class="start-hero">
+            <div class="start-kicker">TIDEWATER · ROLEPLAY</div>
+            <h1>潮汐湾 <span class="accent">AI RP</span></h1>
+            <p class="subtitle">大世界 · 八维关系 · 短期情绪 · 记忆与承诺 · 面对面 / 手机双通道</p>
+            <div id="llm-badge" class="llm-badge"></div>
+          </div>
+          <div class="start-grid">
+            <div class="start-col">
+              <h2>新建存档</h2>
+              <label class="field">
+                <span>世界</span>
+                <select id="world-select"></select>
+              </label>
+              <div id="world-desc" class="muted small"></div>
+              <div class="field-label">选择角色</div>
+              <div id="card-options" class="card-options"></div>
+              <button id="create-session-btn" class="primary block">开始新游戏</button>
+            </div>
+            <div class="start-col">
+              <h2>继续存档</h2>
+              <div id="session-list" class="session-list"></div>
+            </div>
+          </div>
+          <div class="start-foot">
+            提示：没有配置模型时使用离线 Mock 演示模式（固定示例回复 + 关键词抽取）。在终端设置
+            <code>RP_LLM_PROVIDER=openai</code>、<code>RP_LLM_BASE_URL</code>、<code>RP_LLM_API_KEY</code>、<code>RP_LLM_MODEL</code>
+            后重启即可接入真实模型。
+          </div>
+        </div>
+      </section>
+
+      <!-- 游戏主界面 -->
+      <section id="game-view" class="game-view hidden">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button id="back-btn" class="ghost">存档</button>
+            <div class="brand">潮汐湾</div>
+            <div id="world-clock" class="clock">—</div>
+          </div>
+          <div id="scene-banner" class="scene-banner">—</div>
+          <div class="topbar-right">
+            <span id="pending-badge" class="badge pending hidden">处理中…</span>
+            <select id="wait-preset" title="推进世界时间">
+              <option value="wait_15m">等待 15 分钟</option>
+              <option value="wait_1h">等待 1 小时</option>
+              <option value="meal">吃个饭（45 分钟）</option>
+              <option value="rest_until_morning">睡到明早 07:00</option>
+              <option value="sleep_8h">睡 8 小时</option>
+            </select>
+            <button id="wait-btn">推进时间</button>
+          </div>
+        </header>
+
+        <main class="layout">
+          <section class="chat-panel">
+            <div class="panel-head">
+              <h2>对话</h2>
+              <div class="channel-switch" id="channel-switch">
+                <button class="channel-btn active" data-channel="face_to_face">面对面</button>
+                <button class="channel-btn" data-channel="phone">手机</button>
+              </div>
+              <select id="chat-target" title="对话对象"></select>
+            </div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <div id="chat-hint" class="chat-hint"></div>
+            <form id="chat-form" class="chat-form">
+              <textarea id="chat-input" rows="2" placeholder="说点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+              <button type="submit" id="send-btn" class="primary">发送</button>
+            </form>
+          </section>
+
+          <aside class="side-panel">
+            <div class="tabs" id="side-tabs">
+              <button class="tab active" data-tab="map">地图</button>
+              <button class="tab" data-tab="phone">手机</button>
+              <button class="tab" data-tab="debug">调试台</button>
+            </div>
+            <div id="tab-map" class="tab-body"></div>
+            <div id="tab-phone" class="tab-body hidden"></div>
+            <div id="tab-debug" class="tab-body hidden"></div>
+          </aside>
+        </main>
+      </section>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <dialog id="inspect-dialog" class="inspect-dialog">
+        <div class="dialog-head">
+          <h3 id="inspect-title">角色</h3>
+          <button id="inspect-close" class="ghost">关闭</button>
+        </div>
+        <div id="inspect-body"></div>
+      </dialog>
+    </div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

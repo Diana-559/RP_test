@@ -1,0 +1,215 @@
+{
+  "location_anchors": {
+    "@home": "place_lin_home",
+    "@workplace": "place_qiming_office",
+    "@favorite_cafe": "place_blue_cafe"
+  },
+  "fixed_routines": [
+    {
+      "routine_id": "r_lin_sleep",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "start_minutes": 1410,
+      "end_minutes": 420,
+      "location_ref": "@home",
+      "activity": "在家睡觉",
+      "availability": "sleeping",
+      "scene_seed": "公寓的窗帘拉着，她裹着被子睡得正沉，手机被扣在床头柜上。"
+    },
+    {
+      "routine_id": "r_lin_breakfast",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "start_minutes": 420,
+      "end_minutes": 480,
+      "location_ref": "@home",
+      "activity": "在家吃早饭，整理今天的安排",
+      "availability": "available",
+      "scene_seed": "厨房里水壶刚响过，她一边啃吐司一边翻手机里的日程。"
+    },
+    {
+      "routine_id": "r_lin_commute",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri"],
+      "start_minutes": 480,
+      "end_minutes": 540,
+      "location_ref": "@favorite_cafe",
+      "activity": "顺路在蓝鲸咖啡馆买外带咖啡",
+      "availability": "available",
+      "scene_seed": "她站在吧台前等外带的美式，肩上的帆布包还没放下来。"
+    },
+    {
+      "routine_id": "r_lin_work_am",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri"],
+      "start_minutes": 540,
+      "end_minutes": 720,
+      "location_ref": "@workplace",
+      "activity": "在工位上赶滨水文化中心的方案",
+      "availability": "busy",
+      "scene_seed": "她的工位上摊满了打印出来的图纸，显示器右下角开着倒计时便签。"
+    },
+    {
+      "routine_id": "r_lin_lunch",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri"],
+      "start_minutes": 720,
+      "end_minutes": 780,
+      "location_ref": "@favorite_cafe",
+      "activity": "在蓝鲸咖啡馆吃午饭，边吃边翻速写本",
+      "availability": "available",
+      "scene_seed": "她坐在靠窗的小圆桌前，三明治只吃了一半，速写本摊在旁边。"
+    },
+    {
+      "routine_id": "r_lin_work_pm",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri"],
+      "start_minutes": 780,
+      "end_minutes": 1080,
+      "location_ref": "@workplace",
+      "activity": "在事务所和同事讨论方案、改图纸",
+      "availability": "busy",
+      "scene_seed": "会议室的白板又写满了，她抱着平板站在一旁，时不时打断同事的话。"
+    },
+    {
+      "routine_id": "r_lin_dinner",
+      "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "start_minutes": 1230,
+      "end_minutes": 1320,
+      "location_ref": "@home",
+      "activity": "自己做了简单的晚饭",
+      "availability": "available",
+      "scene_seed": "厨房里传来锅铲碰铁锅的声响，她做了简单的一菜一汤。"
+    },
+    {
+      "routine_id": "r_lin_sat_park",
+      "weekdays": ["sat"],
+      "start_minutes": 480,
+      "end_minutes": 660,
+      "location_ref": "place_central_park",
+      "activity": "周末去中央公园湖边散步写生",
+      "availability": "available",
+      "scene_seed": "她在湖边的长椅上坐下，速写本摊在膝盖上，画的是对岸的桥。"
+    },
+    {
+      "routine_id": "r_lin_sat_cafe",
+      "weekdays": ["sat"],
+      "start_minutes": 720,
+      "end_minutes": 1020,
+      "location_ref": "@favorite_cafe",
+      "activity": "在蓝鲸咖啡馆画速写，偶尔和朋友聊天",
+      "availability": "available",
+      "scene_seed": "靠窗的第二张桌子被她占了一下午，速写本旁边是一杯喝到见底的海盐焦糖拿铁。"
+    },
+    {
+      "routine_id": "r_lin_sun_park",
+      "weekdays": ["sun"],
+      "start_minutes": 480,
+      "end_minutes": 660,
+      "location_ref": "place_central_park",
+      "activity": "周日在中央公园慢跑、买早餐",
+      "availability": "available",
+      "scene_seed": "她跑完一圈，正用毛巾擦汗，在湖边的小摊前排队买豆浆。"
+    },
+    {
+      "routine_id": "r_lin_sun_home",
+      "weekdays": ["sun"],
+      "start_minutes": 720,
+      "end_minutes": 1020,
+      "location_ref": "@home",
+      "activity": "在家整理作品集，偶尔画画",
+      "availability": "available",
+      "scene_seed": "客厅的地毯上摊着旧作品集和一堆便签，她盘腿坐着，认真把某一页撕下来又贴回去。"
+    }
+  ],
+  "random_activity_pool": [
+    {
+      "activity_id": "a_lin_cafe_sketch",
+      "activity": "在蓝鲸咖啡馆靠窗位置画速写",
+      "location_ref": "@favorite_cafe",
+      "availability": "available",
+      "scene_seed": "蓝鲸咖啡馆里暖黄的灯亮着，她把速写本摊在靠窗的小圆桌上，铅笔在纸上沙沙作响。",
+      "base_weight": 3,
+      "conditions": [
+        { "type": "period_in", "periods": ["afternoon", "evening", "night"] },
+        { "type": "location_open", "location_ref": "@favorite_cafe" }
+      ],
+      "weight_modifiers": [
+        { "when": [{ "type": "weather_in", "weathers": ["rainy", "stormy"] }], "multiplier": 1.3 },
+        { "when": [{ "type": "period_in", "periods": ["night"] }], "multiplier": 0.8 }
+      ],
+      "duration_range_minutes": [30, 90]
+    },
+    {
+      "activity_id": "a_lin_park_walk",
+      "activity": "在中央公园湖边散步",
+      "location_ref": "place_central_park",
+      "availability": "available",
+      "scene_seed": "湖面被风吹出细碎的波纹，她把手插在外套口袋里慢慢走，偶尔停下来看水里的倒影。",
+      "base_weight": 2,
+      "conditions": [
+        { "type": "period_in", "periods": ["morning", "afternoon", "evening"] },
+        { "type": "weather_in", "weathers": ["sunny", "cloudy"] }
+      ],
+      "weight_modifiers": [
+        { "when": [{ "type": "weather_in", "weathers": ["sunny"] }], "multiplier": 1.2 }
+      ],
+      "duration_range_minutes": [20, 50]
+    },
+    {
+      "activity_id": "a_lin_overtime",
+      "activity": "在事务所加班改方案",
+      "location_ref": "@workplace",
+      "availability": "busy",
+      "scene_seed": "事务所只剩她这一排的灯还亮着，桌面上摊满了打印出来的图纸和红笔批注。",
+      "base_weight": 2.5,
+      "conditions": [
+        { "type": "period_in", "periods": ["evening", "night"] },
+        { "type": "weekday_in", "weekdays": ["mon", "tue", "wed", "thu", "fri"] }
+      ],
+      "weight_modifiers": [
+        { "when": [{ "type": "period_in", "periods": ["night"] }], "multiplier": 0.7 }
+      ],
+      "duration_range_minutes": [45, 90]
+    },
+    {
+      "activity_id": "a_lin_home_read",
+      "activity": "窝在家里看建筑杂志",
+      "location_ref": "@home",
+      "availability": "available",
+      "scene_seed": "客厅只开了落地灯，她抱着靠枕翻一本建筑杂志，茶几上的杯子还冒着热气。",
+      "base_weight": 1.5,
+      "conditions": [
+        { "type": "period_in", "periods": ["evening", "night"] }
+      ],
+      "weight_modifiers": [
+        { "when": [{ "type": "weather_in", "weathers": ["rainy", "stormy", "foggy"] }], "multiplier": 1.4 }
+      ],
+      "duration_range_minutes": [30, 60]
+    },
+    {
+      "activity_id": "a_lin_wander",
+      "activity": "在附近街区随便逛逛",
+      "location_ref": "@player_district_public",
+      "availability": "available",
+      "scene_seed": "街角的风带着一点潮气，她漫无目的地逛着，偶尔停下来看看橱窗里的东西。",
+      "base_weight": 1,
+      "conditions": [
+        { "type": "period_not_in", "periods": ["night", "late_night", "early_morning"] }
+      ],
+      "weight_modifiers": [],
+      "duration_range_minutes": [15, 40]
+    },
+    {
+      "activity_id": "a_lin_bar_soup",
+      "activity": "在老港酒馆点一碗热汤面",
+      "location_ref": "place_harbor_bar",
+      "availability": "available",
+      "scene_seed": "酒馆里人声嘈杂，她坐在吧台边，面前的热汤面冒着白气，筷子搁在碗沿上。",
+      "base_weight": 1.2,
+      "conditions": [
+        { "type": "period_in", "periods": ["night", "late_night"] },
+        { "type": "location_open", "location_ref": "place_harbor_bar" }
+      ],
+      "weight_modifiers": [
+        { "when": [{ "type": "weekday_in", "weekdays": ["sat"] }], "multiplier": 1.4 },
+        { "when": [{ "type": "weather_in", "weathers": ["rainy", "stormy"] }], "multiplier": 1.3 }
+      ],
+      "duration_range_minutes": [30, 60]
+    }
+  ]
+}
