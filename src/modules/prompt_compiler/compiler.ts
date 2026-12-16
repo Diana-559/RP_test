@@ -5,6 +5,7 @@ import type {
   CharacterCardConfig,
   CharacterRuntimeState,
   CompiledPrompt,
+  EmotionalState,
   MemoryEntry,
   PromiseRecord,
   PromptSlotKey,
@@ -17,6 +18,7 @@ import type {
 import {
   RELATIONSHIP_ATTRIBUTE_KEYS,
   RELATIONSHIP_ATTRIBUTE_LABELS,
+  type RelationshipAttributeKey,
   RELATIONSHIP_STAGE_LABELS,
 } from '../../types/schema.js';
 import { formatTime, toAbsMinutes, WEEKDAY_LABELS } from '../../utils/time.js';
@@ -127,8 +129,26 @@ const STAGE_DIRECTIVES: Record<RelationshipStage, string> = {
   deep_intimacy: '关系稳定而深入，彼此依赖与信任，能自然地谈论未来与脆弱。',
 };
 
+const ATTRIBUTE_BANDS: Record<RelationshipAttributeKey, [string, string, string, string, string]> = {
+  affection: ['冷淡疏远', '客气礼貌', '友善自然', '明显偏爱柔和', '深厚珍视'],
+  trust: ['高度戒备', '有所保留', '基本信任', '信赖可托付', '毫无保留信赖'],
+  attachment: ['完全独立', '偶尔想起', '习惯陪伴', '明显牵挂', '深度依恋'],
+  desire: ['无浪漫吸引', '偶有欣赏克制', '清晰暧昧张力', '强烈心动吸引', '极强亲密渴望'],
+  respect: ['轻视反感', '普通看待', '平等认可', '重视意见', '高度敬重'],
+  security: ['紧张防备', '略微拘谨', '相处放松', '敢展露脆弱', '深度安心'],
+  familiarity: ['几乎陌生', '知道基本喜好', '熟悉常见习惯', '了解性格与弱点', '极其默契'],
+  possessiveness: ['完全不介意', '略有在意克制', '希望优先关注', '明显吃醋争取', '强烈独占欲'],
+};
+
+/** 将单个关系属性数值翻译为自然语言行为描述（不向对话模型暴露原始数字） */
+export function describeAttributeBand(key: RelationshipAttributeKey, value: number): string {
+  const bands = ATTRIBUTE_BANDS[key];
+  const idx = value < 20 ? 0 : value < 40 ? 1 : value < 60 ? 2 : value < 80 ? 3 : 4;
+  return `${RELATIONSHIP_ATTRIBUTE_LABELS[key]}：${bands[idx]}`;
+}
+
 /** 8 维关系之间的“矛盾张力”行为指令（对应蓝图第 3 节第 4 槽位） */
-export function buildTensionDirectives(rel: RelationshipState): string[] {
+export function buildTensionDirectives(rel: RelationshipState, emotion?: EmotionalState): string[] {
   const a = rel.attributes;
   const out: string[] = [];
   if (a.affection >= 55 && a.trust < 35) {
@@ -152,8 +172,17 @@ export function buildTensionDirectives(rel: RelationshipState): string[] {
   if (a.affection >= 55 && a.trust >= 55 && a.security >= 55) {
     out.push('关系里信任与安全感充足，你可以更放松地表达真实想法');
   }
+  if (
+    a.affection >= 65 &&
+    emotion &&
+    !emotion.neutral &&
+    (emotion.primary === 'angry' || emotion.primary === 'hurt') &&
+    emotion.intensity >= 30
+  ) {
+    out.push('你当下正在生气或委屈，语气带刺或刻意冷淡，但底色仍是珍视这段关系，不会真正决裂');
+  }
   if (out.length === 0) {
-    out.push('各维度可以并存甚至相互矛盾，请按当前数值自然表现，不要只演成单一好感');
+    out.push('各维度可以并存甚至相互矛盾，请按当前状态自然表现，不要只演成单一好感');
   }
   return out;
 }
@@ -188,6 +217,8 @@ export interface PromptCompileContext {
   lore_matches?: readonly LoreMatch[];
   /** 可选：记忆检索的查询文本；缺省取最近 2 轮对话 */
   memory_query_text?: string;
+  /** 可选：将 location_id 解析为自然语言地名（避免承诺等提示词暴露内部 ID） */
+  resolveLocationName?: (locationId: string) => string;
 }
 
 function channelRuleText(channel: Channel, availability: Availability): string {
@@ -269,13 +300,11 @@ function renderWorldSlice(ctx: PromptCompileContext): string {
 
 function renderRelationship(ctx: PromptCompileContext): string {
   const rel = ctx.characterState.relationship;
-  const attrText = RELATIONSHIP_ATTRIBUTE_KEYS.map(
-    (key) => `${RELATIONSHIP_ATTRIBUTE_LABELS[key]} ${rel.attributes[key].toFixed(1)}`,
-  ).join('，');
+  const attrText = RELATIONSHIP_ATTRIBUTE_KEYS.map((key) => describeAttributeBand(key, rel.attributes[key])).join('；');
   const lines = [
     `【关系阶段】${RELATIONSHIP_STAGE_LABELS[rel.stage] ?? rel.stage}。${STAGE_DIRECTIVES[rel.stage] ?? ''}`,
-    `【八维关系】${attrText}（0~100，仅供你把握分寸，绝不可向玩家报出数值）`,
-    `【相处张力】${buildTensionDirectives(rel).join('；')}`,
+    `【互动基调】${attrText}（仅供你把握分寸，绝不可向玩家报出数值或系统术语）`,
+    `【相处张力】${buildTensionDirectives(rel, ctx.characterState.emotion).join('；')}`,
     `【当前情绪】${describeEmotion(ctx.characterState.emotion)}；【外显风格】${describeExpressiveness(ctx.characterState.personality)}`,
   ];
   if (rel.flags.length > 0) lines.push(`【剧情标记】${rel.flags.join('、')}`);
@@ -292,7 +321,7 @@ function renderPromiseLines(ctx: PromptCompileContext): string[] {
   const lines: string[] = [];
   for (const p of active) {
     const when = `第 ${p.target_day} 天 ${formatTime(p.target_time_minutes)}`;
-    const where = p.target_location_id ? `，地点：${p.target_location_id}` : '';
+    const where = p.target_location_id ? `，地点：${ctx.resolveLocationName ? ctx.resolveLocationName(p.target_location_id) : p.target_location_id}` : '';
     const who = p.made_by === 'player' ? '玩家答应过你' : '你答应过玩家';
     const overdue = toAbsMinutes(p.target_day, p.target_time_minutes) < nowAbs ? '（约定时间已过）' : '';
     lines.push(`- ${who}：${p.content}（约定：${when}${where}）${overdue}`);

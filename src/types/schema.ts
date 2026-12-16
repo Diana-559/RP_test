@@ -283,6 +283,8 @@ export interface CardSchedule {
 
 export type RelationshipAttributes = Record<RelationshipAttributeKey, number>;
 
+export type DesireMode = 'romantic' | 'slow_burn' | 'platonic_only';
+
 export interface PersonalityModifiers {
   /** 嫉妒敏感度 0.5~1.5 */
   jealousy_sensitivity: number;
@@ -296,6 +298,8 @@ export interface PersonalityModifiers {
   forgiveness_tendency: number;
   /** 对浪漫的开放度 0.5~1.5 */
   romantic_openness: number;
+  /** 边界严格度 0.5~1.5（越高，越界或过早调情的反噬越重） */
+  boundary_strictness?: number;
 }
 
 export interface StageDebounceConfig {
@@ -306,6 +310,7 @@ export interface StageDebounceConfig {
 }
 
 export interface RelationshipOverrides {
+  desire_mode?: DesireMode;
   initial_attributes?: Partial<RelationshipAttributes>;
   initial_stage?: RelationshipStage;
   initial_flags?: string[];
@@ -330,6 +335,9 @@ export interface RelationshipRulesConfig {
   attribute_max?: number;
   normal_event_delta_cap?: number;
   major_event_delta_cap?: number;
+  /** 单回合同一属性的累计增量上限（防止同轮多事件叠加爆表） */
+  normal_turn_delta_cap?: number;
+  major_turn_delta_cap?: number;
   /** 置信度低于此值时丢弃事件 */
   confidence_floor?: number;
   /** 低于此值的置信度会衰减重要度 */
@@ -371,11 +379,22 @@ export interface LoreEntry {
   character_ids?: string[];
 }
 
+export interface SecretUnlockConditions {
+  trust_min?: number;
+  security_min?: number;
+  affection_min?: number;
+  familiarity_min?: number;
+  stage_in?: RelationshipStage[];
+  required_flags?: string[];
+}
+
 export interface SecretDef {
   secret_id: string;
   content: string;
   /** 提示状态的秘密才会进入提示词 */
   hint?: string;
+  /** 满足条件后自动由 hidden 解锁为 hinted */
+  unlock_conditions?: SecretUnlockConditions;
 }
 
 export interface MemorySeed {
@@ -385,11 +404,18 @@ export interface MemorySeed {
   location_id?: string | null;
 }
 
-/** 卡内自定义事件（用于配置合并演示与剧情扩展） */
+/** 卡内自定义事件（用于配置合并与角色专属关系事件扩展） */
 export interface CustomEventDef {
   key: string;
   description: string;
   conditions?: ActivityCondition[];
+  /** 可选：配置后可直接作为该角色的关系事件白名单参与数值结算 */
+  effects?: Partial<Record<RelationshipAttributeKey, number>>;
+  major?: boolean;
+  personality_key?: keyof PersonalityModifiers;
+  invert_personality?: boolean;
+  add_flags?: string[];
+  remove_flags?: string[];
 }
 
 export interface PhoneConfig {
@@ -492,6 +518,7 @@ export interface StageState {
 }
 
 export interface RelationshipState {
+  desire_mode?: DesireMode;
   attributes: RelationshipAttributes;
   stage: RelationshipStage;
   flags: string[];

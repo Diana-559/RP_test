@@ -533,7 +533,7 @@ test('Prompt：8 槽位顺序、内容与双通道指令', () => {
   assert.match(report('world_slice'), /在蓝鲸咖啡馆靠窗位置画速写/);
   assert.match(report('world_slice'), /暖黄的灯下/);
   assert.match(report('relationship'), /初识/);
-  assert.match(report('relationship'), /好感 18\.0/);
+  assert.match(report('relationship'), /好感：冷淡疏远/);
   assert.match(report('relationship'), /当前情绪/);
   assert.match(report('promises'), /明天下午一起看建筑方案/);
   assert.match(report('promises'), /第 2 天 15:00/);

@@ -41,6 +41,8 @@ import type { MoveMode } from '../world_map/map.js';
 import { refreshCharacterSlice } from '../../modules/npc_autonomy/engine.js';
 import {
   applyRelationshipEvents,
+  applyStoryTimeDecay,
+  evaluateSecretUnlocks,
   initPersonality,
   initRelationshipState,
 } from '../../modules/relationship/engine.js';
@@ -421,6 +423,7 @@ export class GameKernel {
       if (promise.made_by !== 'player') continue;
       const charState = state.characters[promise.character_id];
       if (!charState) continue;
+      const card = assets.cards[promise.character_id];
       const rel = applyRelationshipEvents({
         sessionId,
         swipeId: ledgerContext.swipeId,
@@ -437,8 +440,15 @@ export class GameKernel {
         turnId: ledgerContext.turnId,
         worldAbsMinutes: nowAbs,
         rules: assets.world.rules?.relationship,
+        customEvents: card?.custom_events,
       });
       ledger.push(...rel.ledger);
+      if (card) evaluateSecretUnlocks(charState, card);
+    }
+    if (delta.daysCrossed >= 7) {
+      for (const charState of Object.values(state.characters)) {
+        applyStoryTimeDecay(charState, delta.daysCrossed);
+      }
     }
     return { delta, keptPromises: kept, expiredPromises: expired, ledger };
   }
@@ -483,6 +493,7 @@ export class GameKernel {
         counters: {},
         event_history: [],
       };
+      evaluateSecretUnlocks(state.characters[id], card);
       state.memories.push(...seedMemories(card, initialAbs));
     }
     this.refreshAll(state, assets);
@@ -974,6 +985,7 @@ export class GameKernel {
       max_context_tokens: assets.world.prompt?.max_context_tokens,
       slot_budgets: assets.world.prompt?.slot_budgets,
       lore_matches: matches,
+      resolveLocationName: (locId) => assets.map.getName(locId),
     });
     return { compiled, loreKeys: matches.map((m) => m.entry.key) };
   }
@@ -1091,7 +1103,7 @@ export class GameKernel {
     const rules = assets.world.rules?.relationship;
 
     if (charState && card) {
-      // 长期关系事件（确定性规则引擎）
+      // 长期关系事件（确定性规则引擎，含角色卡自定义事件）
       const relResult = applyRelationshipEvents({
         sessionId: opts.sessionId,
         swipeId: opts.swipeId,
@@ -1100,12 +1112,14 @@ export class GameKernel {
         turnId: opts.turnId,
         worldAbsMinutes: worldNowAbs,
         rules,
+        customEvents: card.custom_events,
       });
       ledgerEntries.push(...relResult.ledger);
 
-      // 短期情绪：先自然衰减一回合，再应用建议
+      // 短期情绪：先自然衰减一回合，再应用反噬覆盖或抽取建议
       const ticked = tickEmotion(charState.emotion, card.emotion_config);
-      charState.emotion = applyEmotionSuggestion(ticked, extraction.emotion_suggestion, card.emotion_config);
+      const effectiveEmotion = relResult.emotion_override ?? extraction.emotion_suggestion;
+      charState.emotion = applyEmotionSuggestion(ticked, effectiveEmotion, card.emotion_config);
 
       // 剧情标记候选（置信度 >= 0.6 才写入）
       for (const candidate of extraction.flag_candidates ?? []) {
@@ -1115,6 +1129,9 @@ export class GameKernel {
           charState.relationship.flags.push(candidate.flag);
         }
       }
+
+      // 检查并解锁达到阈值的角色秘密（hidden -> hinted）
+      evaluateSecretUnlocks(charState, card);
     }
 
     // 记忆

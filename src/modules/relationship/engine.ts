@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto';
 import type {
   CharacterCardConfig,
   CharacterRuntimeState,
+  CustomEventDef,
+  DesireMode,
+  EmotionSuggestion,
   EventLedgerEntry,
   ExtractionEvent,
   PersonalityModifiers,
@@ -41,6 +44,7 @@ export const DEFAULT_PERSONALITY_MODIFIERS: PersonalityModifiers = {
   trust_building_speed: 1.0,
   forgiveness_tendency: 1.0,
   romantic_openness: 1.0,
+  boundary_strictness: 1.0,
 };
 
 export const DEFAULT_STAGE_DEBOUNCE: StageDebounceConfig = {
@@ -70,6 +74,8 @@ export interface ResolvedRelationshipRules {
   attribute_max: number;
   normal_event_delta_cap: number;
   major_event_delta_cap: number;
+  normal_turn_delta_cap: number;
+  major_turn_delta_cap: number;
   confidence_floor: number;
   confidence_full: number;
   repetition_window_turns: number;
@@ -85,6 +91,8 @@ export const DEFAULT_RELATIONSHIP_RULES: ResolvedRelationshipRules = {
   attribute_max: 100,
   normal_event_delta_cap: 5,
   major_event_delta_cap: 15,
+  normal_turn_delta_cap: 8,
+  major_turn_delta_cap: 18,
   confidence_floor: 0.45,
   confidence_full: 0.75,
   repetition_window_turns: 6,
@@ -218,6 +226,70 @@ export const RELATIONSHIP_EVENT_RULES: Record<string, RelationshipEventRule> = {
     add_flags: ['backlash', 'broken_up'],
     remove_flags: ['relationship_confirmed', 'romantic_tension_established'],
   },
+  casual_bonding: {
+    type: 'casual_bonding',
+    label: '日常愉快互动',
+    effects: { affection: 1, familiarity: 1.5, security: 0.5 },
+    personality_key: 'emotional_expression',
+  },
+  gift_or_thoughtful_act: {
+    type: 'gift_or_thoughtful_act',
+    label: '赠礼或贴心举动',
+    effects: { affection: 3, familiarity: 1, attachment: 1 },
+    personality_key: 'attachment_tendency',
+  },
+  vulnerability_shared: {
+    type: 'vulnerability_shared',
+    label: '坦露脆弱或秘密',
+    effects: { trust: 3.5, security: 3, familiarity: 3, attachment: 2 },
+    personality_key: 'trust_building_speed',
+  },
+  promise_made: {
+    type: 'promise_made',
+    label: '许下重要承诺',
+    effects: { trust: 1, security: 1 },
+    personality_key: 'trust_building_speed',
+  },
+  competence_or_protection: {
+    type: 'competence_or_protection',
+    label: '展现能力或保护角色',
+    effects: { respect: 4, security: 3.5, trust: 2, affection: 1.5 },
+    personality_key: 'trust_building_speed',
+  },
+  neglect_or_cold_shoulder: {
+    type: 'neglect_or_cold_shoulder',
+    label: '冷落敷衍',
+    effects: { affection: -2, security: -2.5, attachment: -1 },
+    personality_key: 'forgiveness_tendency',
+    invert_personality: true,
+  },
+  argument_or_conflict: {
+    type: 'argument_or_conflict',
+    label: '争执冲突',
+    effects: { affection: -2.5, security: -2.5, respect: -1.5 },
+    personality_key: 'forgiveness_tendency',
+    invert_personality: true,
+  },
+  boundary_violation: {
+    type: 'boundary_violation',
+    label: '越界或冒犯',
+    effects: { security: -5, respect: -4.5, trust: -3.5, affection: -3 },
+    personality_key: 'boundary_strictness',
+  },
+  break_promise: {
+    type: 'break_promise',
+    label: '违背承诺',
+    effects: { trust: -6, respect: -3, security: -3.5, affection: -2 },
+    personality_key: 'forgiveness_tendency',
+    invert_personality: true,
+  },
+  lie_or_deception: {
+    type: 'lie_or_deception',
+    label: '欺骗或隐瞒',
+    effects: { trust: -7, security: -4, respect: -3 },
+    personality_key: 'forgiveness_tendency',
+    invert_personality: true,
+  },
 };
 
 export function isKnownRelationshipEvent(type: string): boolean {
@@ -254,7 +326,12 @@ export function initRelationshipState(
     overrides.initial_stage && RELATIONSHIP_STAGES.includes(overrides.initial_stage)
       ? overrides.initial_stage
       : 'stranger';
+  const desireMode: DesireMode = overrides.desire_mode ?? 'romantic';
+  if (desireMode === 'platonic_only') {
+    attributes.desire = Math.min(attributes.desire, 15);
+  }
   return {
+    desire_mode: desireMode,
     attributes,
     stage,
     flags: [...new Set(overrides.initial_flags ?? [])],
@@ -275,7 +352,11 @@ export function isStageEligible(
   attributes: RelationshipAttributes,
   flags: readonly string[],
   rules: ResolvedRelationshipRules = DEFAULT_RELATIONSHIP_RULES,
+  desireMode?: DesireMode,
 ): boolean {
+  if (desireMode === 'platonic_only' && (stage === 'ambiguous' || stage === 'lover' || stage === 'deep_intimacy')) {
+    return false;
+  }
   const rule = rules.stages[stage];
   if (!rule) return stage === 'stranger';
   for (const flag of rule.required_flags ?? []) {
@@ -294,10 +375,11 @@ export function highestEligibleStage(
   attributes: RelationshipAttributes,
   flags: readonly string[],
   rules: ResolvedRelationshipRules = DEFAULT_RELATIONSHIP_RULES,
+  desireMode?: DesireMode,
 ): RelationshipStage {
   for (let i = RELATIONSHIP_STAGES.length - 1; i >= 0; i--) {
     const stage = RELATIONSHIP_STAGES[i];
-    if (isStageEligible(stage, attributes, flags, rules)) return stage;
+    if (isStageEligible(stage, attributes, flags, rules, desireMode)) return stage;
   }
   return 'stranger';
 }
@@ -312,6 +394,8 @@ export interface ApplyRelationshipInput {
   turnId: number;
   worldAbsMinutes: number;
   rules?: RelationshipRulesConfig;
+  /** 可选：角色卡自定义事件定义，含 effects 时自动纳入本角色白名单 */
+  customEvents?: readonly CustomEventDef[];
 }
 
 function finiteOr(value: unknown, fallback: number): number {
@@ -341,10 +425,33 @@ export function applyRelationshipEvents(input: ApplyRelationshipInput): Relation
   const flagsRemovedOverall = new Set<string>();
   const stageBefore = rel.stage;
 
+  // 合并角色卡自定义数值事件到本轮规则表
+  const customRuleMap: Record<string, RelationshipEventRule> = {};
+  for (const ce of input.customEvents ?? []) {
+    if (ce && ce.key && ce.effects && Object.keys(ce.effects).length > 0) {
+      customRuleMap[ce.key] = {
+        type: ce.key,
+        label: ce.description || ce.key,
+        effects: ce.effects,
+        major: ce.major,
+        personality_key: ce.personality_key,
+        invert_personality: ce.invert_personality,
+        add_flags: ce.add_flags,
+        remove_flags: ce.remove_flags,
+      };
+    }
+  }
+  const resolveEventRule = (type: string): RelationshipEventRule | undefined =>
+    customRuleMap[type] ?? RELATIONSHIP_EVENT_RULES[type];
+
+  let emotionOverride: EmotionSuggestion | null = null;
+  const turnCumulative: Partial<Record<RelationshipAttributeKey, number>> = {};
+  let hasMajorEventThisTurn = false;
+
   // 1) 白名单 + 同轮去重（保留重要度×置信度最高者）
   const chosen = new Map<string, ExtractionEvent>();
   for (const event of input.events ?? []) {
-    if (!event || typeof event.type !== 'string' || !isKnownRelationshipEvent(event.type)) continue;
+    if (!event || typeof event.type !== 'string' || !resolveEventRule(event.type)) continue;
     const score = finiteOr(event.importance, 1) * finiteOr(event.confidence, 0.7);
     const current = chosen.get(event.type);
     if (!current) {
@@ -359,8 +466,25 @@ export function applyRelationshipEvents(input: ApplyRelationshipInput): Relation
   const securityBefore = rel.attributes.security;
 
   for (const event of chosen.values()) {
-    const rule = RELATIONSHIP_EVENT_RULES[event.type];
-    if (!rule) continue;
+    const baseRule = resolveEventRule(event.type);
+    if (!baseRule) continue;
+
+    // 越级调情反噬（v2.0）：关系不到位或纯友情角色下触发浪漫互动时，转为不适反噬
+    let rule = baseRule;
+    if (
+      event.type === 'romantic_interaction' &&
+      (rel.attributes.affection < 30 || rel.attributes.security < 25 || rel.desire_mode === 'platonic_only')
+    ) {
+      rule = {
+        ...baseRule,
+        label: '越级调情反噬',
+        effects: { affection: -2.5, security: -3, respect: -2, desire: -2 },
+        personality_key: 'boundary_strictness',
+        invert_personality: false,
+      };
+      emotionOverride = { primary: 'embarrassed', intensity: 60, duration_turns: 2 };
+    }
+    if (rule.major) hasMajorEventThisTurn = true;
 
     const importance = clamp(finiteOr(event.importance, 1), 0.5, 2.0);
     const rawConfidence = clamp(finiteOr(event.confidence, 0.7), 0, 1);
@@ -412,10 +536,20 @@ export function applyRelationshipEvents(input: ApplyRelationshipInput): Relation
       const stateModifier = positive ? 1.25 - before / 200 : 0.75 + before / 200;
       const raw =
         base * importance * confidenceScale * personalityModifier * stateModifier * repetitionModifier;
-      const capped = clamp(raw, -cap, cap);
+      let capped = clamp(raw, -cap, cap);
       if (Math.abs(capped - raw) > 1e-9) clamped = true;
+      // 单回合累计变化上限保护
+      const turnCap = hasMajorEventThisTurn ? rules.major_turn_delta_cap : rules.normal_turn_delta_cap;
+      const usedThisTurn = turnCumulative[key] ?? 0;
+      const nextTotal = clamp(usedThisTurn + capped, -turnCap, turnCap);
+      const allowedDelta = nextTotal - usedThisTurn;
+      if (Math.abs(allowedDelta - capped) > 1e-9) clamped = true;
+      capped = allowedDelta;
+      turnCumulative[key] = nextTotal;
+
       const unclampedAfter = before + capped;
-      const after = clamp(round1(unclampedAfter), rules.attribute_min, rules.attribute_max);
+      const maxBound = key === 'desire' && rel.desire_mode === 'platonic_only' ? Math.min(15, rules.attribute_max) : rules.attribute_max;
+      const after = clamp(round1(unclampedAfter), rules.attribute_min, maxBound);
       if (Math.abs(round1(unclampedAfter) - after) > 1e-9) clamped = true;
       const applied = round1(after - before);
       rel.attributes[key] = after;
@@ -524,7 +658,7 @@ export function applyRelationshipEvents(input: ApplyRelationshipInput): Relation
   // 3) 阶段防抖状态机（每个结算都运行，即使没有事件）
   const st = { ...rel.stage_state };
   const curIdx = RELATIONSHIP_STAGES.indexOf(rel.stage);
-  const eligible = highestEligibleStage(rel.attributes, rel.flags, rules);
+  const eligible = highestEligibleStage(rel.attributes, rel.flags, rules, rel.desire_mode);
   const eliIdx = RELATIONSHIP_STAGES.indexOf(eligible);
   let nextStage: RelationshipStage = rel.stage;
   const debounce = rules.stage_debounce;
@@ -582,6 +716,71 @@ export function applyRelationshipEvents(input: ApplyRelationshipInput): Relation
     flags_removed: [...flagsRemovedOverall],
     stage_before: stageBefore,
     stage_after: nextStage,
-    emotion_override: null,
+    emotion_override: emotionOverride,
   };
+}
+
+/* ══════════════════════════════ 秘密解锁与剧情时间衰减 ══════════════════════════════ */
+
+/**
+ * 检查角色所有 hidden 状态的秘密：一旦满足 unlock_conditions（缺省为 trust>=55 且 security>=45），
+ * 自动解锁为 hinted，使其进入提示词供角色在合适时机流露。
+ */
+export function evaluateSecretUnlocks(
+  charState: CharacterRuntimeState,
+  card: CharacterCardConfig,
+): string[] {
+  const unlocked: string[] = [];
+  const attrs = charState.relationship.attributes;
+  const stage = charState.relationship.stage;
+  const flags = charState.relationship.flags;
+
+  for (const secret of charState.secrets) {
+    if (secret.status !== 'hidden') continue;
+    const def = card.secret_defs.find((d) => d.secret_id === secret.secret_id);
+    if (!def) continue;
+    const cond = def.unlock_conditions ?? { trust_min: 55, security_min: 45 };
+    if (cond.trust_min !== undefined && attrs.trust < cond.trust_min) continue;
+    if (cond.security_min !== undefined && attrs.security < cond.security_min) continue;
+    if (cond.affection_min !== undefined && attrs.affection < cond.affection_min) continue;
+    if (cond.familiarity_min !== undefined && attrs.familiarity < cond.familiarity_min) continue;
+    if (cond.stage_in && cond.stage_in.length > 0 && !cond.stage_in.includes(stage)) continue;
+    if (cond.required_flags && !cond.required_flags.every((f) => flags.includes(f))) continue;
+
+    secret.status = 'hinted';
+    unlocked.push(secret.secret_id);
+  }
+  return unlocked;
+}
+
+/**
+ * 剧情内长时间无互动（单次跨越 >= 7 天，最多按 30 天折算）时的温和自然衰减。
+ * trust / respect / familiarity 默认不自动衰减。
+ */
+export function applyStoryTimeDecay(
+  charState: CharacterRuntimeState,
+  daysCrossed: number,
+): Partial<Record<RelationshipAttributeKey, number>> {
+  if (daysCrossed < 7) return {};
+  const effectiveWeeks = Math.min(daysCrossed, 30) / 7;
+  const decaySpecs: Array<{ key: RelationshipAttributeKey; ratePerWeek: number; floor: number }> = [
+    { key: 'affection', ratePerWeek: 1.0, floor: 25 },
+    { key: 'attachment', ratePerWeek: 1.5, floor: 15 },
+    { key: 'desire', ratePerWeek: 2.0, floor: 10 },
+    { key: 'security', ratePerWeek: 1.0, floor: 20 },
+    { key: 'possessiveness', ratePerWeek: 2.0, floor: 5 },
+  ];
+  const applied: Partial<Record<RelationshipAttributeKey, number>> = {};
+  const attrs = charState.relationship.attributes;
+  for (const spec of decaySpecs) {
+    const before = attrs[spec.key];
+    if (before <= spec.floor) continue;
+    const after = Math.max(spec.floor, round1(before - spec.ratePerWeek * effectiveWeeks));
+    const diff = round1(after - before);
+    if (diff < 0) {
+      attrs[spec.key] = after;
+      applied[spec.key] = diff;
+    }
+  }
+  return applied;
 }
